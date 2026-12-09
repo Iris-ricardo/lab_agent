@@ -7,6 +7,7 @@ from app.schemas.auth import LoginRequest
 from app.schemas.user import UserResponse
 from app.utils.password import verify_password
 from app.utils.jwt import create_access_token
+from app.common.response import Response
 
 # 定义api应用
 router = APIRouter(prefix='/auth', tags=['权限验证'])
@@ -16,24 +17,15 @@ def login(data: LoginRequest , db: Session = Depends(get_db)):
 
     # 判断账号密码
     if user is None or not verify_password(data.password, user.password):
-        return {"code": "400",
-                "message": "账号或密码错误"
-                }
+        return Response.error(message="账号或密码错误")
     # 判断账号状态
     if user.status == 0:
-        return {
-            "code": "403",
-            "message": "账号已被禁用"
-        }
+        return Response.error(message="账号已被封禁")
     # 生成token
     token = create_access_token(user.id)
 
     # 返回token和用户信息
-    return {"code": "200",
-            "message": "确认通过",
-            "data" : {"token": token, "user": UserResponse.model_validate(user)}
-            }
-
+    return Response.success(data={"token": token, "user": UserResponse.model_validate(user)})
 
 
 
