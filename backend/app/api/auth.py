@@ -1,6 +1,8 @@
 # 权限操作部分
 from fastapi import APIRouter, Depends, FastAPI
 from sqlalchemy.orm import Session
+
+from app.common.exceptions import BussinessException
 from app.database import get_db
 from app.model.user import User
 from app.schemas.auth import LoginRequest
@@ -17,10 +19,12 @@ def login(data: LoginRequest , db: Session = Depends(get_db)):
 
     # 判断账号密码
     if user is None or not verify_password(data.password, user.password):
-        return Response.error(message="账号或密码错误")
+        raise BussinessException(message="账号或密码错误")
+
     # 判断账号状态
     if user.status == 0:
-        return Response.error(message="账号已被封禁")
+        raise BussinessException(message="账号已被封禁")
+
     # 生成token
     token = create_access_token(user.id)
 

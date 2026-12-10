@@ -1,11 +1,29 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.exceptions import ValidationException, RequestValidationError
 
 from app.api import api
+
 from app.database import Base, engine
+
+from app.common.exceptions import (
+    BussinessException,
+    bussiness_exception_handler,
+    http_exception_handler,
+    validation_exception_handler,
+    global_exception_handler,
+)
 
 Base.metadata.create_all(bind=engine) #自动创建数据库
 app = FastAPI()
 app.include_router(api) # 添加api.router
+
+# 注册全局异常处理器
+app.add_exception_handler(BussinessException, bussiness_exception_handler)
+app.add_exception_handler(RequestValidationError, validation_exception_handler)
+app.add_exception_handler(HTTPException, http_exception_handler)
+
+# 全局异常处理，必须放到最后面
+app.add_exception_handler(Exception, global_exception_handler)
 
 @app.get("/")
 def read_root():
