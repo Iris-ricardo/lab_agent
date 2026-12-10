@@ -9,6 +9,7 @@ from app.utils.jwt import decode_access_token
 from app.model.user import User
 
 """
+
 jwt验证思路：
 首先先获取到token，可以考虑通过OAuth2PasswordBearer()函数来完成
 其次是在提取到token之后获取用户id

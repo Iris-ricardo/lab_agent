@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.common.exceptions import BussinessException
 from app.database import get_db
 from app.model.user import User
-from app.schemas.auth import LoginRequest
+from app.schemas.auth import LoginRequest, LoginResponse
 from app.schemas.user import UserResponse
 from app.utils.password import verify_password
 from app.utils.jwt import create_access_token
@@ -29,7 +29,10 @@ def login(data: LoginRequest , db: Session = Depends(get_db)):
     token = create_access_token(user.id)
 
     # 返回token和用户信息
-    return Response.success(data={"token": token, "user": UserResponse.model_validate(user)})
+    # user返回的列表中含有password等敏感数据，通过model_validate可只保留app.schemas.user中所定义的返回数据
+    return Response.success(
+        message="登陆成功",
+        data=LoginResponse(token=token, user=UserResponse.model_validate(user)))
 
 
 
