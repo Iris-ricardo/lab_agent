@@ -4,7 +4,7 @@ from fastapi.exceptions import ValidationException, RequestValidationError
 from app.api import api
 
 from app.database import Base, engine
-
+from starlette.middleware.cors import CORSMiddleware
 from app.common.exceptions import (
     BussinessException,
     bussiness_exception_handler,
@@ -14,7 +14,15 @@ from app.common.exceptions import (
 )
 
 Base.metadata.create_all(bind=engine) #自动创建数据库
+
 app = FastAPI()
+
+origins = [
+	"http://localhost:5173",
+	"http://127.0.0.1:5173",
+]
+
+app.add_middleware(CORSMiddleware, allow_origins=[])
 app.include_router(api) # 添加api.router
 
 # 注册全局异常处理器
