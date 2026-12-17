@@ -21,10 +21,10 @@ export function removeToken() {
 export function getUserInfo() {
   const str = localStorage.getItem(USER_KEY)
   //判断字符串是否有值，没有值返回null
-  return str ? JSON.parse(str) : null
+  return str ? JSON.parse(str) : null   // 如果键值对为空则返回空
 }
 
-// 注意userInfo返回的是对象，需要转换成json字符串才能写入到USER_KEY
+// 注意userInfo返回的是对象，需要转换成字符串才能存储到浏览器里面
 export function setUserInfo(userInfo) {
   return localStorage.setItem(USER_KEY, JSON.stringify(userInfo))
 }

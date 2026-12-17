@@ -1,12 +1,10 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import ValidationException, RequestValidationError
-from sqlalchemy import true
 
 from app.api import api
 
 from app.database import Base, engine
 from starlette.middleware.cors import CORSMiddleware
-
 from app.common.exceptions import (
     BussinessException,
     bussiness_exception_handler,
@@ -24,13 +22,11 @@ origins = [
 	"http://127.0.0.1:5173",
 ]
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=origins, # 允许能够访问后端的前端源
-    allow_credentials=true, # 允许携带头节点
-    allow_methods=["*"],  # 允许所有的访问方法，例如get, post等接口
-    allow_headers=["*"], # 允许所有的请求头(包含authrization7)
-)
+app.add_middleware(CORSMiddleware,
+                   allow_origins=origins, # 允许的前端源
+                   allow_credentials=True, # 允许前端携带authorizon token
+                   allow_methods=["*"], # 允许所有请求方法，GET, POST等
+                   allow_headers=["*"])  # 允许所有请求头
 
 app.include_router(api) # 添加api.router
 
